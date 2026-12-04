@@ -1,0 +1,28 @@
+name: Unpack website zip
+on:
+  push:
+    paths: [".github/workflows/unpack-site.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and clean
+        run: |
+          set -e
+          mkdir -p /tmp/site
+          unzip -q NorforceControlWebsite.zip -d /tmp/site
+          SRC=/tmp/site/NorforceControl
+          rm -f "$SRC/inner-page.html" "$SRC/portfolio-details.html" "$SRC/Readme.txt" "$SRC/changelog.txt" "$SRC/assets/img/profile.jpg" "$SRC/assets/img/favicon_old.png"
+          rm -rf "$SRC/forms" "$SRC/assets/scss" "$SRC/assets/img/team" "$SRC/assets/img/testimonials" "$SRC/assets/img/portfolio"
+          cp -r "$SRC"/. .
+          git rm -q NorforceControlWebsite.zip .github/workflows/unpack-site.yml
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack Norforce Control website"
+          git push
